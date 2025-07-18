@@ -12,10 +12,13 @@
 
 
 # Screenshots
-- Light Mode
+## Light Mode
+
 ![Light Mode](screenshots/screenshot-light.png)
 
-- Dark Mode
+
+## Dark Mode
+
 ![Dark Mode](screenshots/screenshot-dark.png)
 
 
