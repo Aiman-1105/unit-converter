@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Electron cache / build / OS trash
+dist/
+out/
+.cache/
+*.log
+*.tmp
+*.swp
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# Compiled files / binaries
+*.exe
+*.asar
+*.dll
+
+# Environment files
+.env

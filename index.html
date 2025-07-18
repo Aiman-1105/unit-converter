@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unit Converter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <button class="dark-mode-toggle-btn" id="toggleDarkMode"></button>
+
+  <div class="converter-container">
+    <h1>Unit Converter</h1>
+
+    <div class="toggle-buttons">
+      <button class="toggle-btn active" data-category="mass">Mass</button>
+      <button class="toggle-btn" data-category="length">Length</button>
+    </div>
+
+    <div class="input-group">
+      <label for="input1">Enter Value</label>
+      <input type="number" id="input1" min="0" step="any" />
+    </div>
+
+    <div class="units-row" style="gap: 10px; align-items: flex-end;">
+      <div class="input-group" style="flex: 1;">
+        <label for="unit1">From</label>
+        <select id="unit1"></select>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: center;">
+        <button id="reverseBtn" title="Reverse units" aria-label="Reverse units">↔️</button>
+      </div>
+
+      <div class="input-group" style="flex: 1;">
+        <label for="unit2">To</label>
+        <select id="unit2"></select>
+      </div>
+    </div>
+
+    <button class="convert-btn" id="convertBtn">Convert</button>
+
+    <div class="result-container">
+      <div class="result-box" id="result">Result Box</div>
+      <button class="copy-btn" id="copyBtn" title="Copy converted result">📋</button>
+    </div>
+  </div>
+
+  <script>
+    const units = {
+      length: {
+        base: 'm',
+        list: {
+          mm: { name: 'Millimeters (mm)', factor: 0.001 },
+          cm: { name: 'Centimeters (cm)', factor: 0.01 },
+          m: { name: 'Meters (m)', factor: 1 },
+          km: { name: 'Kilometers (km)', factor: 1000 },
+          mi: { name: 'Miles (mi)', factor: 1609.344 },
+          ft: { name: 'Feet (ft)', factor: 0.3048 },
+          in: { name: 'Inches (in)', factor: 0.0254 }
+        }
+      },
+      mass: {
+        base: 'kg',
+        list: {
+          mg: { name: 'Milligrams (mg)', factor: 0.000001 },
+          g: { name: 'Grams (g)', factor: 0.001 },
+          kg: { name: 'Kilograms (kg)', factor: 1 },
+          lb: { name: 'Pounds (lbs)', factor: 0.453592 },
+          ton_metric: { name: 'Metric Ton (Tonne) (t)', factor: 1000 },
+          oz: { name: 'Ounces (oz)', factor: 0.0283495 },
+          st: { name: 'Stones (st)', factor: 6.35029 },
+          ct: { name: 'Carats (ct)', factor: 0.0002 },
+          dwt: { name: 'Pennyweights (dwt)', factor: 0.00155517384 },
+          ozt: { name: 'Troy Ounces (ozt)', factor: 0.0311034768 },
+        }
+      }
+    };
+
+    let currentCategory = 'mass';
+
+    function populateUnits() {
+  const unit1 = document.getElementById('unit1');
+  const unit2 = document.getElementById('unit2');
+  const list = units[currentCategory].list;
+
+  unit1.innerHTML = '';
+  unit2.innerHTML = '';
+
+  let defaultFrom = '';
+  let defaultTo = '';
+
+  if (currentCategory === 'mass') {
+    defaultFrom = 'kg';
+    defaultTo = 'lb';
+  } else if (currentCategory === 'length') {
+    defaultFrom = 'ft';
+    defaultTo = 'mm';
+  }
+
+  for (const key in list) {
+    const opt1 = document.createElement('option');
+    opt1.value = key;
+    opt1.textContent = list[key].name;
+    if (key === defaultFrom) opt1.selected = true;
+    unit1.appendChild(opt1);
+
+    const opt2 = document.createElement('option');
+    opt2.value = key;
+    opt2.textContent = list[key].name;
+    if (key === defaultTo) opt2.selected = true;
+    unit2.appendChild(opt2);
+  }
+}
+
+    populateUnits();
+
+    const convertBtn = document.getElementById('convertBtn');
+    const resultBox = document.getElementById('result');
+    const inputField = document.getElementById('input1');
+    const copyBtn = document.getElementById('copyBtn');
+    const reverseBtn = document.getElementById('reverseBtn');
+
+    let lastResultString = '';
+    let lastValue = null;
+    let lastUnit1 = null;
+    let lastUnit2 = null;
+
+    function convert() {
+      const value = parseFloat(inputField.value);
+      const unit1 = document.getElementById('unit1').value;
+      const unit2 = document.getElementById('unit2').value;
+
+      if (isNaN(value)) {
+        resultBox.innerHTML = '<span class="error-message">ERROR: Please enter a valid number.</span>';
+        document.querySelector('.error-message').style.color = "#FF0000";
+        lastResultString = '';
+        lastValue = null;
+        lastUnit1 = null;
+        lastUnit2 = null;
+        return;
+      }
+
+      const f1 = units[currentCategory].list[unit1].factor;
+      const f2 = units[currentCategory].list[unit2].factor;
+
+      const result = (value * f1) / f2;
+
+      const from = `${value} ${units[currentCategory].list[unit1].name}`;
+      const to = `${result.toFixed(4)} ${units[currentCategory].list[unit2].name}`;
+
+      resultBox.innerHTML = `${from} = <span class="converted-result">${to}</span>`;
+      lastResultString = to;
+      lastValue = value;
+      lastUnit1 = unit1;
+      lastUnit2 = unit2;
+    }
+
+    convertBtn.addEventListener('click', convert);
+
+    // Trigger convert on Enter key only for relevant fields
+    [inputField, document.getElementById('unit1'), document.getElementById('unit2')].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          convertBtn.click();
+        }
+      });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      if (!lastResultString) return;
+      navigator.clipboard.writeText(lastResultString).then(() => {
+        copyBtn.textContent = '✅';
+        setTimeout(() => copyBtn.textContent = '📋', 1500);
+      }).catch(() => alert('Failed to copy!'));
+    });
+
+    reverseBtn.addEventListener('click', () => {
+  const unit1 = document.getElementById('unit1');
+  const unit2 = document.getElementById('unit2');
+
+  // Swap only the selected units
+  const temp = unit1.value;
+  unit1.value = unit2.value;
+  unit2.value = temp;
+
+  // Trigger conversion if a value is entered
+  if (inputField.value.trim() !== '') {
+    convert();
+  }
+});
+
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.getAttribute('data-category');
+        populateUnits();
+        resultBox.textContent = "Result Box";
+        inputField.value = '';
+        lastResultString = '';
+        lastValue = null;
+        lastUnit1 = null;
+        lastUnit2 = null;
+      });
+    });
+
+    document.getElementById('toggleDarkMode').addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+    });
+  </script>
+</body>
+</html>
