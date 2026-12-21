@@ -2,213 +2,164 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'" />
   <title>Unit Converter</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="node_modules/@fontsource/inter/400.css" />
+  <link rel="stylesheet" href="node_modules/@fontsource/inter/500.css" />
+  <link rel="stylesheet" href="node_modules/@fontsource/inter/600.css" />
+  <link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans/500.css" />
+  <link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans/600.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <button class="dark-mode-toggle-btn" id="toggleDarkMode"></button>
+<body class="is-booting">
+  <div class="progress" id="progress" aria-hidden="true"></div>
 
-  <div class="converter-container">
-    <h1>Unit Converter</h1>
-
-    <div class="toggle-buttons">
-      <button class="toggle-btn active" data-category="mass">Mass</button>
-      <button class="toggle-btn" data-category="length">Length</button>
+  <!-- Launch placeholder: same geometry as the real layout, one shared diagonal shimmer. -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-brand">
+      <span class="bone bone-mark"></span>
+      <span class="boot-brand-text"><span class="bone bone-name"></span><span class="bone bone-sub"></span></span>
     </div>
-
-    <div class="input-group">
-      <label for="input1">Enter Value</label>
-      <input type="number" id="input1" min="0" step="any" />
+    <div class="bone bone-tabs"></div>
+    <div class="panel boot-panel">
+      <span class="bone bone-label"></span>
+      <span class="bone bone-field"></span>
+      <span class="bone bone-label"></span><span class="bone bone-select"></span><span class="bone bone-label"></span><span class="bone bone-select"></span>
+      <span class="bone bone-button"></span>
     </div>
-
-    <div class="units-row" style="gap: 10px; align-items: flex-end;">
-      <div class="input-group" style="flex: 1;">
-        <label for="unit1">From</label>
-        <select id="unit1"></select>
-      </div>
-
-      <div style="display: flex; align-items: center; justify-content: center;">
-        <button id="reverseBtn" title="Reverse units" aria-label="Reverse units">↔️</button>
-      </div>
-
-      <div class="input-group" style="flex: 1;">
-        <label for="unit2">To</label>
-        <select id="unit2"></select>
-      </div>
-    </div>
-
-    <button class="convert-btn" id="convertBtn">Convert</button>
-
-    <div class="result-container">
-      <div class="result-box" id="result">Result Box</div>
-      <button class="copy-btn" id="copyBtn" title="Copy converted result">📋</button>
+    <div class="result boot-result">
+      <span class="bone bone-label"></span>
+      <span class="bone bone-value"></span>
+      <span class="bone bone-line"></span>
     </div>
   </div>
 
-  <script>
-    const units = {
-      length: {
-        base: 'm',
-        list: {
-          mm: { name: 'Millimeters (mm)', factor: 0.001 },
-          cm: { name: 'Centimeters (cm)', factor: 0.01 },
-          m: { name: 'Meters (m)', factor: 1 },
-          km: { name: 'Kilometers (km)', factor: 1000 },
-          mi: { name: 'Miles (mi)', factor: 1609.344 },
-          ft: { name: 'Feet (ft)', factor: 0.3048 },
-          in: { name: 'Inches (in)', factor: 0.0254 }
-        }
-      },
-      mass: {
-        base: 'kg',
-        list: {
-          mg: { name: 'Milligrams (mg)', factor: 0.000001 },
-          g: { name: 'Grams (g)', factor: 0.001 },
-          kg: { name: 'Kilograms (kg)', factor: 1 },
-          lb: { name: 'Pounds (lbs)', factor: 0.453592 },
-          ton_metric: { name: 'Metric Ton (Tonne) (t)', factor: 1000 },
-          oz: { name: 'Ounces (oz)', factor: 0.0283495 },
-          st: { name: 'Stones (st)', factor: 6.35029 },
-          ct: { name: 'Carats (ct)', factor: 0.0002 },
-          dwt: { name: 'Pennyweights (dwt)', factor: 0.00155517384 },
-          ozt: { name: 'Troy Ounces (ozt)', factor: 0.0311034768 },
-        }
-      }
-    };
+  <div class="app" id="app">
+    <header class="brand">
+      <img class="brand-mark" src="assets/qs-mark.png" alt="" width="22" height="28" />
+      <div class="brand-text">
+        <span class="brand-name">QATAR SCALES</span>
+        <span class="brand-sub">COMPANY W.L.L.</span>
+      </div>
+      <div class="brand-actions">
+        <button class="icon-btn" id="historyBtn" type="button" title="Past conversions" aria-label="Past conversions" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4.5V9H8"/><path d="M12 7.5V12l3 2"/></svg>
+        </button>
+        <button class="icon-btn" id="pinBtn" type="button" title="Keep on top" aria-label="Keep on top of other windows" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l-1 6 3.5 3.5v1.5h-11V13L10 9.5z"/><path d="M12 14.5V21"/></svg>
+        </button>
+      </div>
+    </header>
 
-    let currentCategory = 'mass';
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Category">
+      <button class="tab active" role="tab" aria-selected="true" data-category="mass" type="button">Mass</button>
+      <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-category="length" type="button">Length</button>
+      <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-category="force" type="button">Force</button>
+      <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-category="pressure" type="button">Pressure</button>
+      <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-category="temperature" type="button" title="Temperature" aria-label="Temperature">Temp</button>
+      <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-category="volume" type="button">Volume</button>
+      <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-category="area" type="button">Area</button>
+      <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-category="scale" type="button">Scale</button>
+      <span class="tab-thumb" id="tabThumb" aria-hidden="true"></span>
+    </nav>
 
-    function populateUnits() {
-  const unit1 = document.getElementById('unit1');
-  const unit2 = document.getElementById('unit2');
-  const list = units[currentCategory].list;
+    <section class="panel" id="mainPanel">
+      <!-- Conversion: every category except Scale -->
+      <div id="convertPanel">
+        <div class="field" id="amountField">
+          <label for="input1">Amount</label>
+          <input class="precision-focus" type="number" id="input1" inputmode="decimal" min="0" step="any" placeholder="Enter amount" autocomplete="off" aria-describedby="inputError" />
+          <p class="field-error" id="inputError" role="alert"></p>
+        </div>
 
-  unit1.innerHTML = '';
-  unit2.innerHTML = '';
+        <div class="units-row">
+          <div class="select-wrap">
+            <div class="label-row"><label for="unit1">From</label></div>
+            <div class="select"><select id="unit1"></select><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div>
+          </div>
+          <div class="select-wrap">
+            <div class="label-row"><label for="unit2">To</label>
+              <button id="reverseBtn" class="swap-btn" type="button" title="Swap units" aria-label="Swap units">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15l-3.5-3.5M16 20V5l3.5 3.5"/></svg>
+              </button>
+            </div>
+            <div class="select"><select id="unit2"></select><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div>
+          </div>
+        </div>
+      </div>
 
-  let defaultFrom = '';
-  let defaultTo = '';
+      <!-- Scale divisions: capacity / readability -->
+      <div id="scalePanel" hidden>
+        <div class="field" id="capacityField">
+          <label for="capacity">Capacity (maximum load)</label>
+          <div class="field-pair">
+            <input class="precision-focus" type="number" id="capacity" inputmode="decimal" min="0" step="any" placeholder="e.g. 30" autocomplete="off" aria-describedby="scaleError" />
+            <div class="select select-compact"><select id="capacityUnit" aria-label="Capacity unit"></select><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div>
+          </div>
+        </div>
+        <div class="field" id="readabilityField">
+          <label for="readability">Readability (display step)</label>
+          <div class="field-pair">
+            <input class="precision-focus" type="number" id="readability" inputmode="decimal" min="0" step="any" placeholder="e.g. 10" autocomplete="off" aria-describedby="scaleError" />
+            <div class="select select-compact"><select id="readabilityUnit" aria-label="Readability unit"></select><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></div>
+          </div>
+          <p class="field-error" id="scaleError" role="alert"></p>
+        </div>
+      </div>
 
-  if (currentCategory === 'mass') {
-    defaultFrom = 'kg';
-    defaultTo = 'lb';
-  } else if (currentCategory === 'length') {
-    defaultFrom = 'ft';
-    defaultTo = 'mm';
-  }
+      <button class="primary-btn" id="convertBtn" type="button"><span id="convertLabel">Convert</span></button>
+    </section>
 
-  for (const key in list) {
-    const opt1 = document.createElement('option');
-    opt1.value = key;
-    opt1.textContent = list[key].name;
-    if (key === defaultFrom) opt1.selected = true;
-    unit1.appendChild(opt1);
+    <section class="result" id="resultPanel" aria-live="polite">
+      <div class="result-top">
+        <span class="result-label" id="resultLabel">Result</span>
+        <div class="result-tools">
+          <label class="decimals" title="Decimal places">
+            <span class="visually-hidden">Decimal places</span>
+            <select id="decimals">
+              <option value="auto">Auto</option>
+              <option value="0">0 dp</option>
+              <option value="2">2 dp</option>
+              <option value="3">3 dp</option>
+              <option value="4">4 dp</option>
+            </select>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </label>
+          <button class="copy-btn" id="copyBtn" type="button" title="Copy result" aria-label="Copy result" disabled>
+            <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+            <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 9.5 17 19 7.5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="result-body" id="resultBody">
+        <div class="result-value" id="resultValue"></div>
+        <p class="result-equation" id="resultEquation">Your result will appear here.</p>
+      </div>
+      <div class="graduations" aria-hidden="true"></div>
+      <div class="result-loading" aria-hidden="true">
+        <span class="bone bone-value"></span>
+        <span class="bone bone-line"></span>
+      </div>
+    </section>
 
-    const opt2 = document.createElement('option');
-    opt2.value = key;
-    opt2.textContent = list[key].name;
-    if (key === defaultTo) opt2.selected = true;
-    unit2.appendChild(opt2);
-  }
-}
+    <!-- Past conversions: last 15, newest first -->
+    <div class="sheet-backdrop" id="historyBackdrop" hidden></div>
+    <section class="sheet" id="historySheet" role="dialog" aria-modal="true" aria-labelledby="historyTitle" hidden>
+      <div class="sheet-head">
+        <h2 id="historyTitle">Past conversions</h2>
+        <button class="text-btn" id="clearHistoryBtn" type="button">Clear</button>
+        <button class="icon-btn" id="closeHistoryBtn" type="button" title="Close" aria-label="Close past conversions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <ol class="history-list" id="historyList"></ol>
+      <p class="history-empty" id="historyEmpty">No conversions yet. Your last 15 will appear here.</p>
+    </section>
+  </div>
 
-    populateUnits();
-
-    const convertBtn = document.getElementById('convertBtn');
-    const resultBox = document.getElementById('result');
-    const inputField = document.getElementById('input1');
-    const copyBtn = document.getElementById('copyBtn');
-    const reverseBtn = document.getElementById('reverseBtn');
-
-    let lastResultString = '';
-    let lastValue = null;
-    let lastUnit1 = null;
-    let lastUnit2 = null;
-
-    function convert() {
-      const value = parseFloat(inputField.value);
-      const unit1 = document.getElementById('unit1').value;
-      const unit2 = document.getElementById('unit2').value;
-
-      if (isNaN(value)) {
-        resultBox.innerHTML = '<span class="error-message">ERROR: Please enter a valid number.</span>';
-        document.querySelector('.error-message').style.color = "#FF0000";
-        lastResultString = '';
-        lastValue = null;
-        lastUnit1 = null;
-        lastUnit2 = null;
-        return;
-      }
-
-      const f1 = units[currentCategory].list[unit1].factor;
-      const f2 = units[currentCategory].list[unit2].factor;
-
-      const result = (value * f1) / f2;
-
-      const from = `${value} ${units[currentCategory].list[unit1].name}`;
-      const to = `${result.toFixed(4)} ${units[currentCategory].list[unit2].name}`;
-
-      resultBox.innerHTML = `${from} = <span class="converted-result">${to}</span>`;
-      lastResultString = to;
-      lastValue = value;
-      lastUnit1 = unit1;
-      lastUnit2 = unit2;
-    }
-
-    convertBtn.addEventListener('click', convert);
-
-    // Trigger convert on Enter key only for relevant fields
-    [inputField, document.getElementById('unit1'), document.getElementById('unit2')].forEach(el => {
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          convertBtn.click();
-        }
-      });
-    });
-
-    copyBtn.addEventListener('click', () => {
-      if (!lastResultString) return;
-      navigator.clipboard.writeText(lastResultString).then(() => {
-        copyBtn.textContent = '✅';
-        setTimeout(() => copyBtn.textContent = '📋', 1500);
-      }).catch(() => alert('Failed to copy!'));
-    });
-
-    reverseBtn.addEventListener('click', () => {
-  const unit1 = document.getElementById('unit1');
-  const unit2 = document.getElementById('unit2');
-
-  // Swap only the selected units
-  const temp = unit1.value;
-  unit1.value = unit2.value;
-  unit2.value = temp;
-
-  // Trigger conversion if a value is entered
-  if (inputField.value.trim() !== '') {
-    convert();
-  }
-});
-
-    document.querySelectorAll('.toggle-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentCategory = btn.getAttribute('data-category');
-        populateUnits();
-        resultBox.textContent = "Result Box";
-        inputField.value = '';
-        lastResultString = '';
-        lastValue = null;
-        lastUnit1 = null;
-        lastUnit2 = null;
-      });
-    });
-
-    document.getElementById('toggleDarkMode').addEventListener('click', () => {
-      document.body.classList.toggle('dark-mode');
-    });
-  </script>
+  <script src="src/converter.js"></script>
+  <script src="src/app.js"></script>
 </body>
 </html>
